@@ -358,9 +358,9 @@ checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 
 [[package]]
 name = "felis-grid"
-version = "0.4.0"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "666c41787b265f97eeed491324cbb5aa02823ad08c7b07c4f8070e0a03d2b267"
+checksum = "cdb301950605525c268998175f45b54ea76a930e1afe9ad74606b16edff3674d"
 dependencies = [
  "bitflags",
  "bytes",
@@ -374,14 +374,14 @@ dependencies = [
  "simdutf8",
  "thiserror 2.0.21",
  "unicode-width",
- "windows-sys 0.61.2",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]
 name = "felis-protocol"
-version = "0.3.0"
+version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8e4d724fcf5e1d715feedc0a2f1db749ed6d82025b3d1936163dca0025aa1f81"
+checksum = "355fd81a9571518ca6734351bb5c79a38233cc6579c7275209c953df9a30a573"
 dependencies = [
  "bitflags",
  "bytes",
@@ -393,9 +393,9 @@ dependencies = [
 
 [[package]]
 name = "felis-vt"
-version = "0.3.0"
+version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b644c1ad5c350900ef7eb5b4942c162b8be7b8958e24768f418c4e5db7c63839"
+checksum = "5ae917c2ae5614b71729cae8e21e2e689f210137e640a0d80ef48762cd2f0a53"
 
 [[package]]
 name = "filedescriptor"
