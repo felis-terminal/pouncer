@@ -10,6 +10,11 @@ on `main` since the last tag accrues under Unreleased.
 
 ## [Unreleased]
 
+### Changed
+
+- C1 control characters (`U+0080` to `U+009F`) in the input are dropped. They were repainted as `?` and kept in the
+  matched value; now neither the overlay nor the value contains them.
+
 ## [0.1.1] - 2026-11-10
 
 ### Fixed

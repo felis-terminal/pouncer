@@ -14,7 +14,6 @@ include = ["/src", "/tests", "/docs", "/README.md", "/LICENSE", "/CHANGELOG.md"]
 felis-grid = "0.5"
 felis-vt = "0.3"
 regex = "1"
-unicode-width = "0.2"
 clap = { version = "4", features = ["derive"] }
 clap_mangen = "0.3"
 clap_complete = "4"

@@ -154,10 +154,10 @@ first matches; `--reverse` gives them to the last (bottom-up).
    pattern that matches the empty string cannot loop forever.
 4. ANSI escapes are stripped before matching through cell parsing: `pouncer` matches against the text of the parsed
    cells, so escapes never reach the regex, and invalid UTF-8 is replaced by `felis-vt` without panicking.
-5. The repaint preserves styles and sanitizes control characters. Because `pouncer` parses the input through `felis-vt`,
-   each cell retains its SGR pen and `--dim` composes with those styles. C1 control characters (`U+0080` to `U+009F`,
-   which `felis-vt` passes through as text) are repainted as `?` so piped input cannot trigger escape sequences on
-   terminals that interpret UTF-8 C1, while the matched value itself stays untouched.
+5. The repaint preserves styles and carries no control characters. Because `pouncer` parses the input through
+   `felis-vt`, each cell retains its SGR pen and `--dim` composes with those styles. `felis-grid` discards C1 control
+   characters (`U+0080` to `U+009F`) before they reach a cell, so piped input cannot trigger escape sequences on
+   terminals that interpret UTF-8 C1, and a matched value never contains one.
 6. Overlay teardown restores the terminal on both user cancel and termination signals. Pressing `Esc`, `Ctrl-c`, or
    `Ctrl-g` exits with status `130`. If the process receives `SIGTERM`, `SIGHUP`, `SIGINT`, or `SIGQUIT`, it restores
    the terminal from raw mode and the alternate screen before re-raising the signal.

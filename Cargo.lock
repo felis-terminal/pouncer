@@ -601,7 +601,6 @@ dependencies = [
  "proptest",
  "regex",
  "signal-hook 0.4.7",
- "unicode-width",
  "windows-sys 0.101.0",
 ]
 

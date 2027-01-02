@@ -17,11 +17,9 @@ use crossterm::{
         enable_raw_mode, size,
     },
 };
-use std::borrow::Cow;
 use std::io::Write;
 use std::sync::Arc;
 use std::time::Duration;
-use unicode_width::UnicodeWidthStr;
 
 struct Viewport {
     top: usize,
@@ -331,44 +329,22 @@ fn runs(row: &Row, cols: u16) -> Vec<Run> {
     let mut next_col = 0u16;
     for cell in row.cells.iter().filter(|c| c.col + c.width <= cols) {
         let text = match &cell.content {
-            Content::Glyph(glyph) => printable(glyph, cell.width),
-            Content::Blank => Cow::Borrowed(" "),
+            Content::Glyph(glyph) => glyph.as_str(),
+            Content::Blank => " ",
         };
         match out.last_mut() {
             Some(run) if cell.col == next_col && run.style == cell.style => {
-                run.text.push_str(&text);
+                run.text.push_str(text);
             }
             _ => out.push(Run {
                 col: cell.col,
                 style: cell.style,
-                text: text.into_owned(),
+                text: text.to_owned(),
             }),
         }
         next_col = cell.col + cell.width;
     }
     out
-}
-
-/// felis-vt treats only C0 and DEL as controls, so a C1 control encoded as
-/// UTF-8 reaches the grid as glyph text, and a terminal that executes those
-/// would run it as an escape sequence the source never showed. The controls
-/// are dropped and `?` fills whatever of the cell's `width` the rest leaves
-/// empty, measured as the grid measured the cluster: a `?` per control, or a
-/// per-scalar width, misses its clamp and its emoji presentation and runs
-/// past the cell. The matched value keeps the original bytes; only the
-/// repaint changes.
-fn printable(glyph: &str, width: u16) -> Cow<'_, str> {
-    let is_c1 = |c: char| ('\u{80}'..='\u{9f}').contains(&c);
-    if !glyph.contains(is_c1) {
-        return Cow::Borrowed(glyph);
-    }
-    let mut kept: String = glyph.chars().filter(|&c| !is_c1(c)).collect();
-    let used = u16::try_from(UnicodeWidthStr::width(kept.as_str())).unwrap_or(u16::MAX);
-    kept.extend(std::iter::repeat_n(
-        '?',
-        usize::from(width.saturating_sub(used)),
-    ));
-    Cow::Owned(kept)
 }
 
 fn draw<W: Write>(
@@ -728,33 +704,21 @@ mod tests {
     }
 
     #[test]
-    fn a_c1_control_in_the_input_is_repainted_as_a_question_mark() {
-        let row = row_of("a\u{9b}31mb".as_bytes(), 20);
-        let out = runs(&row, u16::MAX);
-        assert_eq!(out.len(), 1);
-        assert_eq!(out[0].text, "a?31mb");
-    }
-
-    #[test]
-    fn a_c1_control_after_a_wide_glyph_adds_no_column() {
-        let row = row_of("世\u{9b}a".as_bytes(), 20);
-        assert_eq!(runs(&row, u16::MAX)[0].text, "世a");
-    }
-
-    #[test]
-    fn a_c1_control_after_an_emoji_presentation_adds_no_column() {
-        for input in ["☺\u{fe0f}\u{9b}b", "1\u{fe0f}\u{20e3}\u{9b}b"] {
+    fn a_c1_control_in_the_input_is_never_repainted() {
+        // A terminal that executes UTF-8 C1 would run it as an escape sequence
+        // the source never showed.
+        for (input, expected) in [
+            ("a\u{9b}31mb", "a31mb"),
+            ("a\u{80}\u{9f}b", "ab"),
+            ("世\u{9b}a", "世a"),
+            ("☺\u{fe0f}\u{9b}b", "☺\u{fe0f}b"),
+            ("1\u{fe0f}\u{20e3}\u{9b}b", "1\u{fe0f}\u{20e3}b"),
+            ("\x1b]66;;a\u{9b}b\x07", "ab"),
+        ] {
             let row = row_of(input.as_bytes(), 20);
-            let text = &runs(&row, u16::MAX)[0].text;
-            assert!(!text.contains('?'), "{input:?} repainted as {text:?}");
+            let text: String = runs(&row, u16::MAX).into_iter().map(|r| r.text).collect();
+            assert_eq!(text, expected, "{input:?}");
         }
-    }
-
-    #[test]
-    fn two_c1_controls_in_one_cell_fill_only_its_width() {
-        let row = row_of("a\u{9b}\u{9b}b".as_bytes(), 20);
-        assert_eq!(row.cells[0].width, 2);
-        assert_eq!(runs(&row, u16::MAX)[0].text, "a?b");
     }
 
     #[test]
